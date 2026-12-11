@@ -1,0 +1,25 @@
+{
+  "name": "mindinbox",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open-source, self-hosted brain dump & second-brain app with shared-channel SMS, Telegram, WhatsApp, and Email capture",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,web -c blue,magenta \"npm run dev -w @mindinbox/server\" \"npm run dev -w @mindinbox/web\"",
+    "dev:server": "npm run dev -w @mindinbox/server",
+    "dev:web": "npm run dev -w @mindinbox/web",
+    "build": "npm run build -w @mindinbox/shared && npm run build -w @mindinbox/server && npm run build -w @mindinbox/web",
+    "typecheck": "npm run typecheck -w @mindinbox/shared && npm run typecheck -w @mindinbox/server && npm run typecheck -w @mindinbox/web",
+    "test": "npm run test -w @mindinbox/shared"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

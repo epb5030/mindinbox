@@ -1,0 +1,48 @@
+# MindInbox
+
+An open-source, self-hosted **brain dump & second-brain** app inspired by MindChuk. Capture fleeting thoughts, links, checklists, and reminders over **SMS, Telegram, WhatsApp, Email, or the Web**, and browse them in a clean **Feed, Board, or Calendar** view.
+
+## Features (Planned & In Progress)
+
+- **Multi-User with Shared Channels:** One self-hosted instance supports multiple users sharing the same SMS number, WhatsApp number, and Telegram bot via verified sender matching, plus unique secret inbound email addresses per user.
+- **Frictionless Capture:** SMS (Twilio), Telegram Bot, WhatsApp Cloud API / Twilio, Email forwarding, and an offline-capable Web PWA.
+- **Smart Parsing:**
+  - Inline `#tags` and `#parent/subtag` hierarchies
+  - Custom keyword auto-tagging rules
+  - Interactive `- ` checklists with progress counters
+  - Natural-language reminders (e.g. *"Remind me tomorrow at 8am to call the dentist"*)
+- **Two-Way Reminder Pushback:** Due reminders are sent right back over the channel you prefer (SMS, Telegram, WhatsApp, or Email).
+- **Multiple Views:** Switch between **Feed**, **Board (Kanban by tag)**, and **Calendar** views with instant full-text search.
+
+## Tech Stack
+
+- **Monorepo:** TypeScript + npm workspaces
+- **Shared (`packages/shared`):** Types & natural-language capture parser (`chrono-node`)
+- **Backend (`apps/server`):** Node.js, Hono, Drizzle ORM, SQLite/LibSQL (`@libsql/client`)
+- **Frontend (`apps/web`):** React, Vite, Tailwind CSS
+
+## Local Development
+
+```bash
+cp .env.example .env
+npm install
+npm run dev
+```
+
+- Web UI: `http://localhost:5173`
+- API server: `http://localhost:3001`
+
+### Scripts
+
+- `npm run dev` — Start API server and Vite dev server together
+- `npm run build` — Build shared package, server, and web frontend
+- `npm run typecheck` — Type-check all workspaces
+- `npm test` — Run unit tests
+
+## Architecture
+
+See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the multi-user shared-channel design, data model, and roadmap.
+
+## License
+
+MIT
