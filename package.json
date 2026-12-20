@@ -13,7 +13,10 @@
     "dev:web": "npm run dev -w @mindinbox/web",
     "build": "npm run build -w @mindinbox/shared && npm run build -w @mindinbox/server && npm run build -w @mindinbox/web",
     "typecheck": "npm run typecheck -w @mindinbox/shared && npm run typecheck -w @mindinbox/server && npm run typecheck -w @mindinbox/web",
-    "test": "npm run test -w @mindinbox/shared"
+    "test": "npm run test -w @mindinbox/shared && npm run test -w @mindinbox/server",
+    "db:generate": "npm run db:generate -w @mindinbox/server",
+    "db:migrate": "npm run db:migrate -w @mindinbox/server",
+    "db:seed": "npm run db:seed -w @mindinbox/server"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

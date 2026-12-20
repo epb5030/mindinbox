@@ -4,7 +4,7 @@ import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { parseCaptureMessage } from '@mindinbox/shared';
 import { config, getChannelStatus } from './config.js';
-import { client } from './db/index.js';
+import { client, initDatabase } from './db/index.js';
 
 const app = new Hono();
 
@@ -66,6 +66,13 @@ app.post('/webhooks/:channel', (c) => {
     501,
   );
 });
+
+try {
+  await initDatabase();
+} catch (err) {
+  console.error('Database migration failed; refusing to start.', err);
+  process.exit(1);
+}
 
 serve(
   {

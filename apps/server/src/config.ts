@@ -5,6 +5,7 @@ const envSchema = z.object({
   PORT: z.coerce.number().default(3001),
   BASE_URL: z.string().default('http://localhost:5173'),
   DATABASE_URL: z.string().default('file:./data/mindinbox.db'),
+  DATABASE_AUTH_TOKEN: z.string().optional(), // only for remote LibSQL / Turso
   SESSION_SECRET: z.string().default('dev-session-secret-change-in-production'),
 
   // SMS (Twilio)

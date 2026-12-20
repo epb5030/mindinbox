@@ -11,14 +11,18 @@ export const users = sqliteTable('users', {
   createdAt: text('created_at').notNull(),
 });
 
-export const sessions = sqliteTable('sessions', {
-  id: text('id').primaryKey(),
-  userId: text('user_id')
-    .notNull()
-    .references(() => users.id, { onDelete: 'cascade' }),
-  expiresAt: text('expires_at').notNull(),
-  createdAt: text('created_at').notNull(),
-});
+export const sessions = sqliteTable(
+  'sessions',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    expiresAt: text('expires_at').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (table) => [index('sessions_user_idx').on(table.userId)],
+);
 
 export const userChannels = sqliteTable(
   'user_channels',
@@ -82,18 +86,25 @@ export const noteTags = sqliteTable(
       .notNull()
       .references(() => tags.id, { onDelete: 'cascade' }),
   },
-  (table) => [uniqueIndex('note_tags_unique_idx').on(table.noteId, table.tagId)],
+  (table) => [
+    uniqueIndex('note_tags_unique_idx').on(table.noteId, table.tagId),
+    index('note_tags_tag_idx').on(table.tagId),
+  ],
 );
 
-export const autoTagRules = sqliteTable('auto_tag_rules', {
-  id: text('id').primaryKey(),
-  userId: text('user_id')
-    .notNull()
-    .references(() => users.id, { onDelete: 'cascade' }),
-  keyword: text('keyword').notNull(),
-  tagName: text('tag_name').notNull(),
-  createdAt: text('created_at').notNull(),
-});
+export const autoTagRules = sqliteTable(
+  'auto_tag_rules',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    keyword: text('keyword').notNull(),
+    tagName: text('tag_name').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (table) => [index('auto_tag_rules_user_idx').on(table.userId)],
+);
 
 export const reminders = sqliteTable(
   'reminders',
@@ -111,5 +122,14 @@ export const reminders = sqliteTable(
     lastError: text('last_error'),
     createdAt: text('created_at').notNull(),
   },
-  (table) => [index('reminders_due_idx').on(table.status, table.remindAt)],
+  (table) => [
+    index('reminders_due_idx').on(table.status, table.remindAt),
+    index('reminders_user_idx').on(table.userId),
+    index('reminders_note_idx').on(table.noteId),
+  ],
 );
+
+// Full-text search: `notes_fts` is an FTS5 virtual table created in a custom
+// migration (drizzle/0001_notes_fts.sql) and kept in sync with `notes` by
+// triggers. drizzle-kit cannot model virtual tables, so it is not declared here;
+// query it through src/db/search.ts.

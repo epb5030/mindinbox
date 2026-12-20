@@ -38,6 +38,8 @@ npm run dev
 - `npm run build` — Build shared package, server, and web frontend
 - `npm run typecheck` — Type-check all workspaces
 - `npm test` — Run unit tests
+- `npm run db:migrate` — Apply database migrations (also automatic on server start)
+- `npm run db:seed` — Load a demo account with sample notes
 
 ## Planning, Docs & Wiki
 
