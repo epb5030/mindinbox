@@ -1,6 +1,6 @@
 # Roadmap & Milestones
 
-All work is tracked via [GitHub Issues](https://github.com/epb5030/mindinbox/issues) and organized into four milestones.
+All work is tracked via [GitHub Issues](https://github.com/epb5030/mindinbox/issues) and organized into five milestones.
 
 ## Phase 1: Core App & Web Capture
 *Milestone: [Phase 1: Core App & Web Capture](https://github.com/epb5030/mindinbox/milestone/1)*
@@ -30,3 +30,18 @@ All work is tracked via [GitHub Issues](https://github.com/epb5030/mindinbox/iss
 - [#11](https://github.com/epb5030/mindinbox/issues/11) — Media & link attachments support
 - [#12](https://github.com/epb5030/mindinbox/issues/12) — PWA offline capture queue & Light/Dark/Ink themes
 - [#13](https://github.com/epb5030/mindinbox/issues/13) — Docker, docker-compose & self-hosting deployment guide
+
+## Phase 5: Mobile Apps (Android & iOS)
+*Milestone: [Phase 5: Mobile Apps (Android & iOS)](https://github.com/epb5030/mindinbox/milestone/5)*
+
+Native apps built with **Expo (React Native)** in `apps/mobile`, reusing `@mindinbox/shared` for types and the capture parser. Each app connects to the user's own self-hosted server (entered as a URL or paired by QR code).
+
+- [#14](https://github.com/epb5030/mindinbox/issues/14) — Token-based device authentication for mobile clients
+- [#15](https://github.com/epb5030/mindinbox/issues/15) — Expo app scaffold & self-hosted server connection
+- [#16](https://github.com/epb5030/mindinbox/issues/16) — Mobile quick capture: share sheet, offline queue & parse preview
+- [#17](https://github.com/epb5030/mindinbox/issues/17) — Mobile Feed, search, note detail & checklist toggling
+- [#18](https://github.com/epb5030/mindinbox/issues/18) — Push notification reminder channel
+- [#19](https://github.com/epb5030/mindinbox/issues/19) — Home screen widgets (Android & iOS)
+- [#20](https://github.com/epb5030/mindinbox/issues/20) — Mobile release pipeline: EAS builds, store listings & APK downloads
+
+**Dependencies:** #14 builds on #2 (the auth middleware already accepts bearer tokens), #17 on #3, and #18 on #6.

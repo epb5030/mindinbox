@@ -69,3 +69,4 @@ A background scheduler polls due reminders (`status = 'pending' AND remind_at <=
 2. **Phase 2 — Telegram & Email Channels:** Telegram bot webhook + `/link` pairing, inbound email webhook + SMTP outbound reminders, background reminder worker.
 3. **Phase 3 — SMS & WhatsApp Channels:** Twilio SMS webhook + OTP verification, WhatsApp Cloud API / Twilio adapter + fallback routing.
 4. **Phase 4 — Polish & Self-Hosting:** PWA offline queue, attachments/media storage, Light/Dark/Ink themes, Dockerfile & `docker-compose.yml`.
+5. **Phase 5 — Mobile Apps:** Expo (React Native) Android & iOS apps in `apps/mobile`, device-token auth, share-sheet capture with offline queue, push-notification reminders, widgets, and EAS store builds.
