@@ -36,12 +36,12 @@ All work is tracked via [GitHub Issues](https://github.com/epb5030/mindinbox/iss
 
 Native apps built with **Expo (React Native)** in `apps/mobile`, reusing `@mindinbox/shared` for types and the capture parser. Each app connects to the user's own self-hosted server (entered as a URL or paired by QR code).
 
-- [#14](https://github.com/epb5030/mindinbox/issues/14) — Token-based device authentication for mobile clients
-- [#15](https://github.com/epb5030/mindinbox/issues/15) — Expo app scaffold & self-hosted server connection
-- [#16](https://github.com/epb5030/mindinbox/issues/16) — Mobile quick capture: share sheet, offline queue & parse preview
-- [#17](https://github.com/epb5030/mindinbox/issues/17) — Mobile Feed, search, note detail & checklist toggling
-- [#18](https://github.com/epb5030/mindinbox/issues/18) — Push notification reminder channel
-- [#19](https://github.com/epb5030/mindinbox/issues/19) — Home screen widgets (Android & iOS)
-- [#20](https://github.com/epb5030/mindinbox/issues/20) — Mobile release pipeline: EAS builds, store listings & APK downloads
+- [#15](https://github.com/epb5030/mindinbox/issues/15) — Token-based device authentication for mobile clients
+- [#16](https://github.com/epb5030/mindinbox/issues/16) — Expo app scaffold & self-hosted server connection
+- [#17](https://github.com/epb5030/mindinbox/issues/17) — Mobile quick capture: share sheet, offline queue & parse preview
+- [#18](https://github.com/epb5030/mindinbox/issues/18) — Mobile Feed, search, note detail & checklist toggling
+- [#19](https://github.com/epb5030/mindinbox/issues/19) — Push notification reminder channel
+- [#20](https://github.com/epb5030/mindinbox/issues/20) — Home screen widgets (Android & iOS)
+- [#21](https://github.com/epb5030/mindinbox/issues/21) — Mobile release pipeline: EAS builds, store listings & APK downloads
 
-**Dependencies:** #14 builds on #2 (the auth middleware already accepts bearer tokens), #17 on #3, and #18 on #6.
+**Dependencies:** #15 builds on #2 (the auth middleware already accepts bearer tokens), #18 on #3, and #19 on #6.
