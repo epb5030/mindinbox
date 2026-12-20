@@ -7,6 +7,17 @@ const envSchema = z.object({
   DATABASE_URL: z.string().default('file:./data/mindinbox.db'),
   DATABASE_AUTH_TOKEN: z.string().optional(), // only for remote LibSQL / Turso
   SESSION_SECRET: z.string().default('dev-session-secret-change-in-production'),
+  SESSION_TTL_DAYS: z.coerce.number().int().positive().default(30),
+  // Anyone can sign up while true; the first account can always be created.
+  ALLOW_REGISTRATION: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
+  // Read client IPs from X-Forwarded-For (only behind a trusted reverse proxy).
+  TRUST_PROXY: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
 
   // SMS (Twilio)
   TWILIO_ACCOUNT_SID: z.string().optional(),

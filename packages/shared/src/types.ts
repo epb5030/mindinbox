@@ -47,3 +47,27 @@ export interface OutboundMessage {
   subject?: string;
   text: string;
 }
+
+/** Channels a reminder can be pushed back over. */
+export type ReminderChannel = Exclude<ChannelType, 'web'>;
+
+export const REMINDER_CHANNELS: readonly ReminderChannel[] = ['email', 'telegram', 'sms', 'whatsapp'];
+
+/** The signed-in user as returned by `GET /api/auth/me`. Never includes secrets. */
+export interface PublicUser {
+  id: string;
+  email: string;
+  displayName: string;
+  timezone: string;
+  preferredReminderChannel: ReminderChannel;
+  /** Full secret inbound address, or null when EMAIL_INBOUND_DOMAIN is not configured. */
+  inboundEmailAddress: string | null;
+  createdAt: string;
+}
+
+/** Error body returned by every failing API route. */
+export interface ApiError {
+  error: string;
+  code: string;
+  fields?: Record<string, string>;
+}
