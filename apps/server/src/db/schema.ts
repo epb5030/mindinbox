@@ -117,7 +117,7 @@ export const reminders = sqliteTable(
     message: text('message').notNull(),
     remindAt: text('remind_at').notNull(),
     targetChannel: text('target_channel').notNull(), // 'sms' | 'telegram' | 'whatsapp' | 'email'
-    status: text('status').notNull().default('pending'), // 'pending' | 'sent' | 'failed' | 'cancelled'
+    status: text('status').notNull().default('pending'), // 'pending' | 'sent' | 'done' | 'failed' | 'cancelled'
     sentAt: text('sent_at'),
     lastError: text('last_error'),
     createdAt: text('created_at').notNull(),

@@ -4,6 +4,10 @@ import { z } from 'zod';
 import { parseCaptureMessage } from '@mindinbox/shared';
 import { allowedOrigin, csrfProtection } from './auth/middleware.js';
 import { authRoutes } from './auth/routes.js';
+import { noteRoutes } from './notes/routes.js';
+import { reminderRoutes } from './reminders/routes.js';
+import { ruleRoutes } from './rules/routes.js';
+import { tagRoutes } from './tags/routes.js';
 import { getChannelStatus } from './config.js';
 import { client } from './db/index.js';
 import { apiError } from './http/errors.js';
@@ -36,8 +40,11 @@ app.get('/api/health', async (c) => {
 
 app.route('/api/auth', authRoutes);
 
-// User-scoped routes (notes, tags, reminders, channels: #3 onwards) must be
-// registered behind `requireAuth`, e.g. `app.use('/api/notes/*', requireAuth)`.
+// User-scoped routers each apply `requireAuth` to all of their routes.
+app.route('/api/notes', noteRoutes);
+app.route('/api/tags', tagRoutes);
+app.route('/api/auto-tag-rules', ruleRoutes);
+app.route('/api/reminders', reminderRoutes);
 
 const parsePreviewSchema = z.object({
   text: z.string(),

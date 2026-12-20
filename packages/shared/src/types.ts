@@ -71,3 +71,58 @@ export interface ApiError {
   code: string;
   fields?: Record<string, string>;
 }
+
+export type ReminderStatus = 'pending' | 'sent' | 'done' | 'failed' | 'cancelled';
+
+export interface ReminderDto {
+  id: string;
+  noteId: string | null;
+  message: string;
+  remindAt: string;
+  targetChannel: ReminderChannel;
+  status: ReminderStatus;
+  sentAt: string | null;
+  lastError: string | null;
+  createdAt: string;
+}
+
+export interface NoteDto {
+  id: string;
+  text: string;
+  sourceChannel: ChannelType;
+  checklist: ChecklistItem[];
+  checklistProgress: { done: number; total: number };
+  tags: string[];
+  reminders: ReminderDto[];
+  isPinned: boolean;
+  isArchived: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NoteListResponse {
+  notes: NoteDto[];
+  /** Pass as `cursor` to fetch the next page; null when there are no more. */
+  nextCursor: string | null;
+}
+
+export interface TagDto {
+  id: string;
+  name: string;
+  /** Parent tag name for nested tags ('work' for 'work/projects'), else null. */
+  parent: string | null;
+  color: string;
+  sortOrder: number;
+  isHidden: boolean;
+  /** Non-archived notes with exactly this tag. */
+  noteCount: number;
+  /** Non-archived notes with this tag or any tag nested under it. */
+  totalCount: number;
+}
+
+export interface AutoTagRuleDto {
+  id: string;
+  keyword: string;
+  tag: string;
+  createdAt: string;
+}
