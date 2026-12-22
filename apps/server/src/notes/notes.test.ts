@@ -203,4 +203,19 @@ describe('reminders API', () => {
     const { token: other } = await h.register();
     assert.equal((await h.call('POST', `/api/reminders/${b.id}/done`, { token: other })).status, 404);
   });
+
+  it('handles simultaneous writes without database lock errors', async () => {
+    const { token } = await h.register();
+    const created = await Promise.all(
+      Array.from({ length: 8 }, (_, n) => h.call('POST', '/api/notes', { token, body: { text: `burst ${n} #burst` } })),
+    );
+    assert.deepEqual(created.map((r) => r.status), Array(8).fill(201));
+    const updates = await Promise.all(
+      created.flatMap((r) => [
+        h.call('PUT', `/api/notes/${r.body.note.id}/tags`, { token, body: { tags: ['burst', 'moved'] } }),
+        h.call('PATCH', `/api/notes/${r.body.note.id}`, { token, body: { isPinned: true } }),
+      ]),
+    );
+    assert.deepEqual(updates.map((r) => r.status), Array(16).fill(200));
+  });
 });
