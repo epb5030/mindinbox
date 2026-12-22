@@ -31,6 +31,6 @@
 ## Quick Navigation
 
 - **[Architecture](Architecture)** — Multi-user shared-channel design, ingestion pipeline, and database schema.
-- **[Roadmap & Milestones](Roadmap)** — All 4 phases and linked GitHub Issues.
+- **[Roadmap & Milestones](Roadmap)** — All 5 phases and linked GitHub Issues.
 - **[Channels Setup](Channels-Setup)** — How to configure Telegram, Email, Twilio SMS, and WhatsApp.
 - **[Development Guide](Development-Guide)** — Local setup, scripts, and project workflow.

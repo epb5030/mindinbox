@@ -24,7 +24,18 @@ npm run dev
 | `npm run dev` | Run server (`tsx watch`) and web (`vite`) concurrently |
 | `npm run build` | Build `@mindinbox/shared`, `@mindinbox/server`, and `@mindinbox/web` |
 | `npm run typecheck` | Run TypeScript type checking across all workspaces |
-| `npm test` | Build and run unit tests |
+| `npm test` | Build and run unit tests (shared + server) |
+| `npm run db:migrate` | Apply pending database migrations (also runs automatically on server start) |
+| `npm run db:generate` | Generate a new SQL migration after editing `apps/server/src/db/schema.ts` |
+| `npm run db:seed` | Reset and seed a demo account (`demo@mindinbox.local` / `mindinbox-demo`) |
+
+## Database & Migrations
+
+- The schema lives in `apps/server/src/db/schema.ts`; generated SQL migrations live in `apps/server/drizzle/` and are committed.
+- **Changing the schema:** edit `schema.ts`, run `npm run db:generate`, review the new SQL file, and commit it with the schema change. Never edit a migration that has already been merged.
+- **Applying migrations:** the server applies pending migrations at startup, in a single transaction, and refuses to start if one fails. `npm run db:migrate` does the same without starting the server.
+- **Full-text search:** `notes_fts` is an SQLite FTS5 table created by the custom migration `0001_notes_fts.sql` and kept in sync by triggers. Query it through `searchNotes()` in `apps/server/src/db/search.ts`. For other hand-written SQL, use `npx drizzle-kit generate --custom --name <name>` in `apps/server`.
+- **Local data:** the default database is `apps/server/data/mindinbox.db` (git-ignored). Delete it to start fresh.
 
 ## Workflow & Organization Conventions
 

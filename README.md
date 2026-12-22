@@ -38,11 +38,13 @@ npm run dev
 - `npm run build` — Build shared package, server, and web frontend
 - `npm run typecheck` — Type-check all workspaces
 - `npm test` — Run unit tests
+- `npm run db:migrate` — Apply database migrations (also automatic on server start)
+- `npm run db:seed` — Load a demo account with sample notes
 
 ## Planning, Docs & Wiki
 
 - **Architecture:** [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)
-- **Wiki (source in repo, auto-synced to GitHub Wiki):** [docs/wiki/Home.md](./docs/wiki/Home.md) · [Roadmap](./docs/wiki/Roadmap.md) · [Channels Setup](./docs/wiki/Channels-Setup.md) · [Development Guide](./docs/wiki/Development-Guide.md)
+- **Wiki (source in repo, auto-synced to GitHub Wiki):** [docs/wiki/Home.md](./docs/wiki/Home.md) · [API Reference](./docs/wiki/API-Reference.md) · [Roadmap](./docs/wiki/Roadmap.md) · [Channels Setup](./docs/wiki/Channels-Setup.md) · [Development Guide](./docs/wiki/Development-Guide.md)
 - **GitHub Tracking:** [Project Board](https://github.com/users/epb5030/projects/2) · [Issues](https://github.com/epb5030/mindinbox/issues) · [Milestones](https://github.com/epb5030/mindinbox/milestones) · [Wiki](https://github.com/epb5030/mindinbox/wiki)
 
 ## License

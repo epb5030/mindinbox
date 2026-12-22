@@ -57,6 +57,16 @@ A background worker polls due rows in `reminders` (`status = 'pending' AND remin
 
 ---
 
+## Authentication & Sessions
+
+- **Passwords:** hashed with Node's built-in `crypto.scrypt` and a per-user random salt (`apps/server/src/auth/password.ts`).
+- **Sessions:** login creates a random 256-bit token. Only its SHA-256 hash is stored in `sessions`, so a leaked database can't be used to sign in. Sessions last `SESSION_TTL_DAYS` (default 30) and are extended automatically while in use.
+- **Web app:** the token is sent as an `HttpOnly`, `SameSite=Lax` cookie (`Secure` when `BASE_URL` is https). Cookie-authenticated writes must come from `BASE_URL` (Origin check), which blocks cross-site request forgery.
+- **Native apps & API clients:** send the token as `Authorization: Bearer <token>`. Every route resolves the user through one function, `getCurrentUser()`, so mobile device tokens (#15) plug in there.
+- **Protecting routes:** user-scoped routes go behind the `requireAuth` middleware, which returns a JSON `401` (never a redirect). All API errors share one shape: `{ "error": "...", "code": "...", "fields": { ... } }`.
+- **Abuse limits:** failed logins and sign-ups are rate limited in memory. `ALLOW_REGISTRATION=false` closes sign-ups once the first account exists.
+- **Endpoints:** `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET`/`PATCH /api/auth/me`, `POST /api/auth/password`, `POST /api/auth/sessions/revoke-others`, `POST /api/auth/inbound-email-token/rotate`.
+
 ## Database Schema
 
 Defined in `apps/server/src/db/schema.ts`:

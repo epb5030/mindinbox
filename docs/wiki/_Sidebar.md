@@ -2,6 +2,7 @@
 
 * [Home](Home)
 * [Architecture](Architecture)
+* [API Reference](API-Reference)
 * [Roadmap & Milestones](Roadmap)
 * [Channels Setup](Channels-Setup)
 * [Development Guide](Development-Guide)
