@@ -199,6 +199,13 @@ describe('settings', () => {
     assert.equal(bad.status, 400);
   });
 
+  it('rejects an empty settings update with a 400, not a 500', async () => {
+    const { token } = await register();
+    const res = await call('PATCH', '/api/auth/me', { cookie: token, body: {} });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.code, 'invalid_request');
+  });
+
   it('rotates the inbound email token', async () => {
     const { token, user } = await register();
     const res = await call('POST', '/api/auth/inbound-email-token/rotate', { cookie: token });

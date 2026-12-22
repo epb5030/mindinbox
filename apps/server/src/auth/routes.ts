@@ -61,7 +61,8 @@ const registerSchema = z.object({
 const loginSchema = z.object({ email, password: z.string().min(1).max(256) });
 const updateMeSchema = z
   .strictObject({ displayName, timezone, preferredReminderChannel: reminderChannel })
-  .partial();
+  .partial()
+  .refine((b) => Object.keys(b).length > 0, 'Nothing to update.');
 const changePasswordSchema = z.object({ currentPassword: z.string().min(1).max(256), newPassword: password });
 
 export function newInboundEmailToken(): string {
