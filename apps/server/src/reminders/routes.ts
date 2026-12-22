@@ -10,7 +10,7 @@ import { apiError } from '../http/errors.js';
 import { parseBody, parseQuery } from '../http/validate.js';
 import { getNoteRow, toReminderDto } from '../notes/service.js';
 
-const isoDate = z.string().datetime({ offset: true, message: 'Use an ISO-8601 date-time.' });
+const isoDate = z.iso.datetime({ offset: true, error: 'Use an ISO-8601 date-time.' });
 const channel = z.enum(REMINDER_CHANNELS as [ReminderChannel, ...ReminderChannel[]]);
 const message = z.string().trim().min(1, 'Enter a message.').max(1000);
 
@@ -21,13 +21,15 @@ const listQuery = z.object({
   to: isoDate.optional(),
   limit: z.coerce.number().int().min(1).max(500).default(100),
 });
-const createBody = z
-  .object({ message, remindAt: isoDate, targetChannel: channel.optional(), noteId: z.string().max(100).optional() })
-  .strict();
+const createBody = z.strictObject({
+  message,
+  remindAt: isoDate,
+  targetChannel: channel.optional(),
+  noteId: z.string().max(100).optional(),
+});
 const updateBody = z
-  .object({ message, remindAt: isoDate, targetChannel: channel })
+  .strictObject({ message, remindAt: isoDate, targetChannel: channel })
   .partial()
-  .strict()
   .refine((b) => Object.keys(b).length > 0, 'Nothing to update.');
 
 export const reminderRoutes = new Hono<AuthEnv>();

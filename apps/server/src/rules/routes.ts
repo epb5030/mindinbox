@@ -15,11 +15,10 @@ const tag = z
   .max(100)
   .transform(normalizeTagName)
   .refine((t) => t.length > 0 && !/\s/.test(t), 'Use a tag name without spaces.');
-const createBody = z.object({ keyword, tag }).strict();
+const createBody = z.strictObject({ keyword, tag });
 const updateBody = z
-  .object({ keyword, tag })
+  .strictObject({ keyword, tag })
   .partial()
-  .strict()
   .refine((b) => Object.keys(b).length > 0, 'Nothing to update.');
 
 function toDto(r: typeof autoTagRules.$inferSelect): AutoTagRuleDto {

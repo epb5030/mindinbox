@@ -28,7 +28,7 @@ const tagList = z
   .array(z.string().max(100))
   .max(50)
   .transform((list) => list.map(normalizeTagName).filter(Boolean));
-const isoDate = z.string().datetime({ offset: true, message: 'Use an ISO-8601 date-time.' });
+const isoDate = z.iso.datetime({ offset: true, error: 'Use an ISO-8601 date-time.' });
 const boolParam = z.enum(['true', 'false']).transform((v) => v === 'true');
 
 const listQuery = z.object({
@@ -42,14 +42,13 @@ const listQuery = z.object({
   cursor: z.string().max(200).optional(),
 });
 
-const createBody = z.object({ text: noteText, tags: tagList.optional() }).strict();
+const createBody = z.strictObject({ text: noteText, tags: tagList.optional() });
 const updateBody = z
-  .object({ text: noteText, isPinned: z.boolean(), isArchived: z.boolean() })
+  .strictObject({ text: noteText, isPinned: z.boolean(), isArchived: z.boolean() })
   .partial()
-  .strict()
   .refine((b) => Object.keys(b).length > 0, 'Nothing to update.');
-const tagsBody = z.object({ tags: tagList }).strict();
-const checklistBody = z.object({ checked: z.boolean() }).strict();
+const tagsBody = z.strictObject({ tags: tagList });
+const checklistBody = z.strictObject({ checked: z.boolean() });
 
 export const noteRoutes = new Hono<AuthEnv>();
 noteRoutes.use('*', requireAuth);

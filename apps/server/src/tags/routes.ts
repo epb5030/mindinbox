@@ -10,11 +10,10 @@ import { parseBody } from '../http/validate.js';
 import { ensureTags } from '../notes/service.js';
 
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a hex colour like #6366f1.');
-const createBody = z.object({ name: z.string().max(100), color: color.optional() }).strict();
+const createBody = z.strictObject({ name: z.string().max(100), color: color.optional() });
 const updateBody = z
-  .object({ color, sortOrder: z.number().int().min(-1_000_000).max(1_000_000), isHidden: z.boolean() })
+  .strictObject({ color, sortOrder: z.number().int().min(-1_000_000).max(1_000_000), isHidden: z.boolean() })
   .partial()
-  .strict()
   .refine((b) => Object.keys(b).length > 0, 'Nothing to update.');
 
 type TagRow = typeof tags.$inferSelect;

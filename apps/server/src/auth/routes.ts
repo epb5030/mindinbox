@@ -43,7 +43,7 @@ function isValidTimezone(tz: string): boolean {
   }
 }
 
-const email = z.string().trim().toLowerCase().email('Enter a valid email address.').max(254);
+const email = z.string().trim().toLowerCase().pipe(z.email('Enter a valid email address.').max(254));
 const password = z
   .string()
   .min(8, 'Use at least 8 characters.')
@@ -60,9 +60,8 @@ const registerSchema = z.object({
 });
 const loginSchema = z.object({ email, password: z.string().min(1).max(256) });
 const updateMeSchema = z
-  .object({ displayName, timezone, preferredReminderChannel: reminderChannel })
-  .partial()
-  .strict();
+  .strictObject({ displayName, timezone, preferredReminderChannel: reminderChannel })
+  .partial();
 const changePasswordSchema = z.object({ currentPassword: z.string().min(1).max(256), newPassword: password });
 
 export function newInboundEmailToken(): string {
