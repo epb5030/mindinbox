@@ -1,6 +1,6 @@
-import { useMemo, useState, type FormEvent } from 'react';
-import { REMINDER_CHANNELS, type PublicUser, type ReminderChannel } from '@mindinbox/shared';
-import { ApiRequestError, auth } from '../api';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { REMINDER_CHANNELS, type AutoTagRuleDto, type PublicUser, type ReminderChannel } from '@mindinbox/shared';
+import { ApiRequestError, api, auth, rulesApi } from '../api';
 import { Alert, Field, Select, TextInput, primaryButton, secondaryButton } from './ui';
 
 const CHANNEL_LABELS: Record<ReminderChannel, string> = {
@@ -28,7 +28,17 @@ function Section({ title, description, children }: { title: string; description?
   );
 }
 
-export function Settings({ user, onUserChange }: { user: PublicUser; onUserChange: (user: PublicUser) => void }) {
+export function Settings({
+  user,
+  onUserChange,
+  rules,
+  onRulesChange,
+}: {
+  user: PublicUser;
+  onUserChange: (user: PublicUser) => void;
+  rules: AutoTagRuleDto[];
+  onRulesChange: (rules: AutoTagRuleDto[]) => void;
+}) {
   const timezones = useMemo(() => {
     const all = Intl.supportedValuesOf('timeZone');
     return all.includes(user.timezone) ? all : [user.timezone, ...all];
@@ -168,6 +178,10 @@ export function Settings({ user, onUserChange }: { user: PublicUser; onUserChang
         {emailStatus && <Alert tone={emailStatus.tone}>{emailStatus.text}</Alert>}
       </Section>
 
+      <RulesSection rules={rules} onRulesChange={onRulesChange} />
+
+      <ChannelsSection user={user} />
+
       <Section title="Security">
         <form onSubmit={changePassword} className="space-y-4" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -200,5 +214,112 @@ export function Settings({ user, onUserChange }: { user: PublicUser; onUserChang
         {securityStatus && <Alert tone={securityStatus.tone}>{securityStatus.text}</Alert>}
       </Section>
     </div>
+  );
+}
+
+function RulesSection({ rules, onRulesChange }: { rules: AutoTagRuleDto[]; onRulesChange: (rules: AutoTagRuleDto[]) => void }) {
+  const [keyword, setKeyword] = useState('');
+  const [tag, setTag] = useState('');
+  const [fields, setFields] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState<Status>(null);
+
+  async function add(e: FormEvent) {
+    e.preventDefault();
+    setFields({});
+    setStatus(null);
+    try {
+      const { rule } = await rulesApi.create(keyword, tag);
+      onRulesChange([...rules, rule]);
+      setKeyword('');
+      setTag('');
+    } catch (err) {
+      if (err instanceof ApiRequestError && Object.keys(err.fields).length) setFields(err.fields);
+      else setStatus({ tone: 'error', text: errorText(err) });
+    }
+  }
+
+  async function remove(id: string) {
+    try {
+      await rulesApi.remove(id);
+      onRulesChange(rules.filter((r) => r.id !== id));
+    } catch (err) {
+      setStatus({ tone: 'error', text: errorText(err) });
+    }
+  }
+
+  return (
+    <Section title="Auto-tag rules" description="Notes that mention a keyword get its tag automatically when you capture them.">
+      {rules.length > 0 && (
+        <ul className="divide-y divide-zinc-800 rounded-lg ring-1 ring-zinc-800">
+          {rules.map((r) => (
+            <li key={r.id} className="flex items-center gap-3 px-3 py-2 text-sm">
+              <span className="text-zinc-200">“{r.keyword}”</span>
+              <span className="text-zinc-500">→</span>
+              <span className="text-indigo-300">#{r.tag}</span>
+              <button type="button" onClick={() => remove(r.id)} className="ml-auto text-xs text-zinc-500 hover:text-rose-400" aria-label={`Delete rule ${r.keyword}`}>
+                Delete
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form onSubmit={add} className="grid items-start gap-3 sm:grid-cols-[1fr_1fr_auto]" noValidate>
+        <Field label="When a note mentions" error={fields.keyword}>
+          <TextInput value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="dentist" />
+        </Field>
+        <Field label="Add the tag" error={fields.tag}>
+          <TextInput value={tag} onChange={(e) => setTag(e.target.value)} placeholder="health" />
+        </Field>
+        <button type="submit" disabled={!keyword.trim() || !tag.trim()} className={`${secondaryButton} sm:mt-6`}>
+          Add rule
+        </button>
+      </form>
+      {status && <Alert tone={status.tone}>{status.text}</Alert>}
+    </Section>
+  );
+}
+
+const CHANNEL_INFO: Record<ReminderChannel, { phase: string; how: string }> = {
+  email: { phase: '#8', how: 'Send or forward email to your inbound address above.' },
+  telegram: { phase: '#7', how: 'Message the bot and send /link to pair your account.' },
+  sms: { phase: '#9', how: 'Verify your phone number with a one-time code.' },
+  whatsapp: { phase: '#10', how: 'Verify your WhatsApp number.' },
+};
+
+function ChannelsSection({ user }: { user: PublicUser }) {
+  const [configured, setConfigured] = useState<Record<string, boolean> | null>(null);
+  useEffect(() => {
+    api<{ channels: Record<string, boolean> }>('/api/health')
+      .then((r) => setConfigured(r.channels))
+      .catch(() => setConfigured({}));
+  }, []);
+
+  return (
+    <Section
+      title="Linked channels"
+      description="Capture notes and receive reminders from your phone and inbox. Linking accounts arrives with each channel's issue."
+    >
+      <ul className="divide-y divide-zinc-800 rounded-lg ring-1 ring-zinc-800">
+        {REMINDER_CHANNELS.map((ch) => {
+          const ready = configured?.[ch];
+          return (
+            <li key={ch} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-sm">
+              <span className="w-20 font-medium text-zinc-200">{CHANNEL_LABELS[ch]}</span>
+              <span
+                className={`rounded-md px-2 py-0.5 text-xs ring-1 ${
+                  ready ? 'bg-emerald-500/10 text-emerald-300 ring-emerald-500/30' : 'bg-zinc-900 text-zinc-500 ring-zinc-800'
+                }`}
+              >
+                {configured === null ? '…' : ready ? 'Available on this server' : 'Not set up on this server'}
+              </span>
+              <span className="text-xs text-zinc-500">
+                {ch === 'email' && user.inboundEmailAddress ? CHANNEL_INFO[ch].how : `${CHANNEL_INFO[ch].how} Coming in ${CHANNEL_INFO[ch].phase}.`}
+              </span>
+              {user.preferredReminderChannel === ch && <span className="ml-auto text-xs text-indigo-300">Reminders go here</span>}
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
   );
 }

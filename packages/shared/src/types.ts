@@ -126,3 +126,13 @@ export interface AutoTagRuleDto {
   tag: string;
   createdAt: string;
 }
+
+/** Palette offered for tag colours; new tags get one picked from their name. */
+export const TAG_COLORS = ['#6366f1', '#8b5cf6', '#ec4899', '#ef4444', '#f59e0b', '#10b981', '#14b8a6', '#0ea5e9', '#64748b'] as const;
+
+/** Stable default colour for a tag name, so the same tag looks the same everywhere. */
+export function defaultTagColor(name: string): string {
+  let hash = 0;
+  for (const ch of name) hash = (hash * 31 + ch.codePointAt(0)!) >>> 0;
+  return TAG_COLORS[hash % TAG_COLORS.length]!;
+}

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import {
   checklistProgress,
+  defaultTagColor,
   extractChecklist,
   extractTags,
   normalizeTagName,
@@ -64,7 +65,7 @@ export async function ensureTags(exec: Executor, userId: string, names: string[]
   const list = [...wanted];
   await exec
     .insert(tags)
-    .values(list.map((name) => ({ id: randomUUID(), userId, name })))
+    .values(list.map((name) => ({ id: randomUUID(), userId, name, color: defaultTagColor(name) })))
     .onConflictDoNothing({ target: [tags.userId, tags.name] });
   const rows = await exec
     .select({ id: tags.id, name: tags.name })
