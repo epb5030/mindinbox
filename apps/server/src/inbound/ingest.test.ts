@@ -34,6 +34,8 @@ describe('normalizeSenderId', () => {
   it('reduces phone numbers to E.164 and email addresses to their token', () => {
     assert.equal(normalizeSenderId('whatsapp', 'whatsapp:+1 (555) 010-0000'), '+15550100000');
     assert.equal(normalizeSenderId('sms', '0049 151 2345678'), '+491512345678');
+    assert.equal(normalizeSenderId('whatsapp', '15550100000'), '+15550100000'); // Meta Cloud API wa_id
+    assert.equal(normalizeSenderId('sms', '5550100000'), '5550100000'); // could be national: left alone
     assert.equal(normalizeSenderId('telegram', ' 123456 '), '123456');
     assert.equal(normalizeSenderId('email', 'AbC123+work@in.example.test'), 'abc123');
   });
@@ -138,7 +140,20 @@ describe('ingestMessage', () => {
     if (res.status === 'saved') {
       assert.equal(res.note.createdAt, '2026-12-21T20:00:00.000Z');
       assert.equal(res.note.reminders[0]!.remindAt, '2026-12-22T08:00:00.000Z'); // the 22nd, 9:00 Berlin
-      assert.equal(res.ack, 'Saved · Reminder set for today 9:00 AM');
+      assert.equal(res.ack, 'Saved · Reminder was due today 9:00 AM, sending it now');
+    }
+  });
+
+  it('says so when a late message asks for a reminder time that has already passed', async () => {
+    const res = await ingestMessage(
+      msg({ channel: 'telegram', externalSenderId: '1001', text: 'remind me in 1 hour to move the car', receivedAt: '2026-12-22T06:00:00Z' }),
+      NOW,
+    );
+    assert.equal(res.status, 'saved');
+    if (res.status === 'saved') {
+      assert.equal(res.note.reminders[0]!.remindAt, '2026-12-22T07:00:00.000Z');
+      assert.equal(res.note.reminders[0]!.status, 'pending');
+      assert.equal(res.ack, 'Saved · Reminder was due today 8:00 AM, sending it now');
     }
   });
 

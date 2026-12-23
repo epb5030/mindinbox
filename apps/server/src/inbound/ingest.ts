@@ -13,7 +13,8 @@ const MAX_MESSAGE_ID_LENGTH = 200;
 /**
  * Puts a sender id in the form it is stored in `user_channels`, so the same
  * person matches however the provider writes it:
- * - sms / whatsapp: E.164 with no spaces or punctuation ("whatsapp:+1 (555) 010-0000" -> "+15550100000")
+ * - sms / whatsapp: E.164 with no spaces or punctuation ("whatsapp:+1 (555) 010-0000" -> "+15550100000");
+ *   WhatsApp ids without a "+" ("15550100000", as Meta's Cloud API sends them) get one
  * - telegram: the chat id as given
  * - email: the secret token, i.e. the address's local part without any "+suffix"
  */
@@ -23,7 +24,11 @@ export function normalizeSenderId(channel: ChannelType, raw: string): string {
     case 'sms':
     case 'whatsapp': {
       const digits = value.replace(/^whatsapp:/i, '').replace(/[\s().-]/g, '');
-      return digits.startsWith('00') ? `+${digits.slice(2)}` : digits;
+      if (digits.startsWith('00')) return `+${digits.slice(2)}`;
+      // Meta's WhatsApp Cloud API sends international numbers without the "+".
+      // (Bare SMS numbers may be national, so they are left alone.)
+      if (channel === 'whatsapp' && /^[1-9]\d{6,14}$/.test(digits)) return `+${digits}`;
+      return digits;
     }
     case 'email':
       return value.toLowerCase().split('@')[0]!.split('+')[0]!;
@@ -128,7 +133,13 @@ export function formatAck(note: NoteDto, user: Pick<UserRow, 'timezone'>, now: D
   const { total } = note.checklistProgress;
   if (total) parts.push(`${total} ${total === 1 ? 'item' : 'items'}`);
   const reminder = note.reminders.find((r) => r.status === 'pending');
-  if (reminder) parts.push(`Reminder set for ${describeWhen(new Date(reminder.remindAt), now, user.timezone)}`);
+  if (reminder) {
+    const when = new Date(reminder.remindAt);
+    const described = describeWhen(when, now, user.timezone);
+    // A message that arrived late can ask for a time that has already passed;
+    // the reminder stays pending, so the scheduler sends it straight away.
+    parts.push(when.getTime() <= now.getTime() ? `Reminder was due ${described}, sending it now` : `Reminder set for ${described}`);
+  }
   if (trimmed) parts.push(`Trimmed to ${MAX_NOTE_LENGTH.toLocaleString('en-US')} characters`);
   return parts.join(' · ');
 }
