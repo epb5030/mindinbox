@@ -50,6 +50,20 @@ Unmatched or unverified senders are rejected safely and never persisted to any i
      Optional concise ACK reply on source channel
 ```
 
+### Inbound capture service
+
+`ingestMessage(message)` in `apps/server/src/inbound/ingest.ts` is the single entry point for every channel adapter. Adapters verify the provider's signature, turn the payload into an `InboundMessage`, call `ingestMessage` and get back an `IngestResult`:
+
+| Result | When | What the adapter should do |
+|---|---|---|
+| `saved` | Matched a verified sender and stored a note | Reply with `ack`, e.g. `Saved (#work) · 2 items · Reminder set for tomorrow 8:00 AM` |
+| `duplicate` | The same `externalMessageId` was already saved for this user and channel (a webhook retry) | Reply with `ack` (`Already saved`) or stay silent |
+| `ignored` | `unknown_sender`, `unverified_sender`, `empty` or `unsupported_channel` | Answer the provider with success so it stops retrying, and send nothing back |
+
+- **Sender matching.** SMS, WhatsApp and Telegram senders are looked up in `user_channels` by `(channel, externalSenderId)`. Only rows with `verified_at` set count. Phone numbers are normalized to E.164 first, so `whatsapp:+1 (555) 010-0000` matches `+15550100000`. Email is matched by the secret `inbound_email_token`, the local part of the address (`<token>@EMAIL_INBOUND_DOMAIN`); a `+suffix` is ignored.
+- **Parsing.** Text goes through `parseCaptureMessage` with the user's auto-tag rules and time zone, relative to when the message was **sent** (`receivedAt`), so "tomorrow" means the right day even if delivery was delayed. For email the subject becomes the first line and anything after a `-- ` signature line is dropped. Messages over 20,000 characters are trimmed, and the reply says so.
+- **Deduplication.** A unique index on `notes(user_id, source_channel, external_message_id)` makes a retried message a no-op, even when the retries arrive at the same moment.
+
 ### Outbound Reminder Pushback
 A background worker polls due rows in `reminders` (`status = 'pending' AND remind_at <= now`) and dispatches them via `ChannelAdapter.sendOutbound()`.
 
