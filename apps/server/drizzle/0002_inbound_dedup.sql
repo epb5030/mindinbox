@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `notes_user_channel_message_idx` ON `notes` (`user_id`,`source_channel`,`external_message_id`);

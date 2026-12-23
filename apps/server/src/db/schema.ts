@@ -58,7 +58,12 @@ export const notes = sqliteTable(
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
   },
-  (table) => [index('notes_user_created_idx').on(table.userId, table.createdAt)],
+  (table) => [
+    index('notes_user_created_idx').on(table.userId, table.createdAt),
+    // Webhook retries carry the same message id; this makes the second copy a no-op.
+    // NULL ids (web captures) never conflict.
+    uniqueIndex('notes_user_channel_message_idx').on(table.userId, table.sourceChannel, table.externalMessageId),
+  ],
 );
 
 export const tags = sqliteTable(

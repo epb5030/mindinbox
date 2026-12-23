@@ -136,3 +136,28 @@ export function defaultTagColor(name: string): string {
   for (const ch of name) hash = (hash * 31 + ch.codePointAt(0)!) >>> 0;
   return TAG_COLORS[hash % TAG_COLORS.length]!;
 }
+
+/** Why an inbound message was not saved. */
+export type IngestIgnoredReason =
+  | 'unsupported_channel' // e.g. 'web', which has its own API
+  | 'unknown_sender' // no account has linked this phone number, chat or email token
+  | 'unverified_sender' // linked, but the link was never confirmed
+  | 'empty'; // nothing to save (no text)
+
+/** What `ingestMessage` did with one inbound message. */
+export type IngestResult =
+  | {
+      status: 'saved';
+      userId: string;
+      note: NoteDto;
+      /** Short confirmation to send back, e.g. "Saved (#work) · Reminder set for tomorrow 8:00 AM". */
+      ack: string;
+    }
+  | {
+      status: 'duplicate';
+      userId: string;
+      /** The note saved the first time this message arrived. */
+      noteId: string;
+      ack: string;
+    }
+  | { status: 'ignored'; reason: IngestIgnoredReason };
